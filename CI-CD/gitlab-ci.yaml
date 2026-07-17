@@ -1,0 +1,34 @@
+stages:
+  - lint
+  - plan
+  - deploy
+
+variables:
+  HELM_RELEASE_NAME: "web-app-prod"
+  NAMESPACE: "production"
+
+# 检查 Helm 语法，确保不会因为配置错误中断生产环境
+helm_lint:
+  stage: lint
+  script:
+    - helm lint ./charts/my-web-app --namespace $NAMESPACE
+
+# 执行 Dry-run，查看渲染后的资源清单，这是 DevOps 的良好工程实践
+helm_plan:
+  stage: plan
+  script:
+    - helm install $HELM_RELEASE_NAME ./charts/my-web-app --dry-run --debug --namespace $NAMESPACE
+
+# 增加环境部署保护：只有合并到 main 分支才会自动触发
+deploy_production:
+  stage: deploy
+  script:
+    - echo "Deploying to Kubernetes cluster..."
+    - helm upgrade --install $HELM_RELEASE_NAME ./charts/my-web-app 
+      --namespace $NAMESPACE 
+      --create-namespace 
+      --atomic 
+      --timeout 5m
+  only:
+    - main
+  when: manual # 生产环境部署建议开启手动触发，体现对生产环境的敬畏

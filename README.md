@@ -3,9 +3,13 @@
 A practical implementation of a containerized application deployment and monitoring stack on Kubernetes.
 
 ## Features
-- **Automated Deployment**: Uses Helm charts to manage application manifests.
-- **Observability**: Integrated Prometheus and Grafana for infrastructure and application monitoring.
-- **CI/CD Ready**: Configured for automated deployment via GitLab CI.
+## Engineering Highlights
+This project is designed with production-grade reliability in mind, focusing on automation, observability, and safety. Key highlights include:
+
+*   **Production-Grade CI/CD**: Utilizes automated linting and dry-run validation to prevent deployment errors before they reach the cluster.
+*   **Safety-First Deployment**: Implements atomic upgrades and manual approval gates for production environments to ensure system stability.
+*   **Robust Error Handling**: Scripts are built with comprehensive logging and exception handling to facilitate easier debugging and operational transparency.
+*   **Observability**: Integrated monitoring alerts provide real-time insights into infrastructure performance and service health[cite: 1].
 
 ## Directory Structure
 - `/charts`: Helm charts for the application.
