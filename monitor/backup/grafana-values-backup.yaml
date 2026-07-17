@@ -1,0 +1,51 @@
+USER-SUPPLIED VALUES:
+adminPassword: admin123
+adminUser: admin
+datasources:
+  datasources.yaml:
+    apiVersion: 1
+    datasources:
+    - access: proxy
+      isDefault: true
+      name: Prometheus
+      type: prometheus
+      url: http://prometheus-server.monitoring.svc.cluster.local:9090
+env:
+  GF_SERVER_ROOT_URL: http://grafana.local
+image:
+  pullPolicy: IfNotPresent
+  repository: grafana/grafana
+  tag: 10.4.2
+initChownData:
+  enabled: false
+livenessProbe:
+  httpGet:
+    path: /api/health
+    port: 3000
+  initialDelaySeconds: 60
+  periodSeconds: 10
+persistence:
+  enabled: true
+  existingClaim: grafana-pvc
+readinessProbe:
+  httpGet:
+    path: /api/health
+    port: 3000
+  initialDelaySeconds: 10
+  periodSeconds: 10
+resources:
+  limits:
+    cpu: 200m
+    memory: 256Mi
+  requests:
+    cpu: 50m
+    memory: 128Mi
+service:
+  nodePort: 30001
+  port: 3000
+  type: NodePort
+sidecar:
+  dashboards:
+    enabled: false
+  datasources:
+    enabled: false

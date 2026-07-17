@@ -1,0 +1,23 @@
+USER-SUPPLIED VALUES:
+alertmanager:
+  enabled: false
+kubeStateMetrics:
+  enabled: true
+  image:
+    pullPolicy: IfNotPresent
+    registry: docker.io
+    repository: kubestatemetrics/kube-state-metrics
+    tag: v2.18.0
+nodeExporter:
+  enabled: false
+pushgateway:
+  enabled: false
+server:
+  persistentVolume:
+    accessModes:
+    - ReadWriteOnce
+    enabled: true
+    existingClaim: prometheus-pvc
+    size: 5Gi
+    storageClass: ""
+  retention: 15d

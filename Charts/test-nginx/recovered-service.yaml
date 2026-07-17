@@ -1,0 +1,29 @@
+apiVersion: v1
+kind: Service
+metadata:
+  annotations:
+    kubectl.kubernetes.io/last-applied-configuration: |
+      {"apiVersion":"v1","kind":"Service","metadata":{"annotations":{},"name":"nginx-service","namespace":"default"},"spec":{"ports":[{"port":80,"targetPort":80}],"selector":{"app":"nginx"},"type":"ClusterIP"}}
+  creationTimestamp: "2026-02-02T03:39:22Z"
+  name: nginx-service
+  namespace: default
+  resourceVersion: "19865"
+  uid: e8057fd6-e911-4628-beea-a67c5a63018a
+spec:
+  clusterIP: 10.104.196.112
+  clusterIPs:
+  - 10.104.196.112
+  internalTrafficPolicy: Cluster
+  ipFamilies:
+  - IPv4
+  ipFamilyPolicy: SingleStack
+  ports:
+  - port: 80
+    protocol: TCP
+    targetPort: 80
+  selector:
+    app: nginx
+  sessionAffinity: None
+  type: ClusterIP
+status:
+  loadBalancer: {}

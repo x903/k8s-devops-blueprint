@@ -1,0 +1,9 @@
+registry.cn-hangzhou.aliyuncs.com/google_containers/busybox
+registry.cn-hangzhou.aliyuncs.com/google_containers/kube-webhook-certgen
+registry.cn-hangzhou.aliyuncs.com/google_containers/kubectl
+registry.cn-hangzhou.aliyuncs.com/prometheus/alertmanager
+registry.cn-hangzhou.aliyuncs.com/prometheus-operator/admission-webhook
+registry.cn-hangzhou.aliyuncs.com/prometheus-operator/prometheus-config-reloader
+registry.cn-hangzhou.aliyuncs.com/prometheus-operator/prometheus-operator
+registry.cn-hangzhou.aliyuncs.com/prometheus/prometheus
+registry.cn-hangzhou.aliyuncs.com/thanos/thanos

@@ -1,0 +1,84 @@
+grafana:
+  enabled: true
+  adminPassword: "admin123"
+  initChownData:
+    enabled: false
+  persistence:
+    enabled: true
+    size: 2Gi
+  ingress:
+    enabled: true
+    ingressClassName: "nginx"
+    hosts:
+      - grafana.local
+
+prometheus:
+  prometheusSpec:
+    storageSpec:
+      volumeClaimTemplate:
+        spec:
+          resources:
+            requests:
+              storage: 2Gi
+
+    # 👇 挂载证书 Secret 到 Prometheus Pod
+    volumes:
+      - name: k8s-certs
+        secret:
+          secretName: prometheus-k8s-certs
+    volumeMounts:
+      - name: k8s-certs
+        mountPath: /etc/prometheus/secrets/k8s
+        readOnly: true
+
+    # 👇 配置 scrape jobs 使用 CA 证书
+    extraScrapeConfigs:
+      # kube-controller-manager
+      - job_name: 'kube-controller-manager'
+        scheme: https
+        tls_config:
+          ca_file: /etc/prometheus/secrets/k8s/ca.crt  # ← 引用挂载的证书
+        kubernetes_sd_configs:
+          - role: pod
+        relabel_configs:
+          - source_labels: [__meta_kubernetes_namespace, __meta_kubernetes_pod_label_component]
+            action: keep
+            regex: kube-system;controller-manager
+          - target_label: __address__
+            replacement: k8s-master:10257
+
+      # etcd
+      - job_name: 'etcd'
+        scheme: https
+        tls_config:
+          ca_file: /etc/prometheus/secrets/k8s/ca.crt  # ← 同上
+        kubernetes_sd_configs:
+          - role: pod
+        relabel_configs:
+          - source_labels: [__meta_kubernetes_namespace, __meta_kubernetes_pod_label_component]
+            action: keep
+            regex: kube-system;etcd
+          - target_label: __address__
+            replacement: k8s-master:2381
+
+      # kube-proxy (HTTP, 无需证书)
+      - job_name: 'kube-proxy'
+        scheme: http
+        kubernetes_sd_configs:
+          - role: pod
+        relabel_configs:
+          - source_labels: [__meta_kubernetes_namespace, __meta_kubernetes_pod_label_k8s_app]
+            action: keep
+            regex: kube-system;kube-proxy
+          - target_label: __address__
+            replacement: $1:10249
+            source_labels: [__meta_kubernetes_pod_node_name]
+
+alertmanager:
+  alertmanagerSpec:
+    storage:
+      volumeClaimTemplate:
+        spec:
+          resources:
+            requests:
+              storage: 2Gi

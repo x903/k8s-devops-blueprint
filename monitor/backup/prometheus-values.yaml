@@ -1,0 +1,33 @@
+# values.yaml
+server:
+  persistentVolume:
+    enabled: true
+    existingClaim: prometheus-pvc  # 指定已存在的 PVC 名称
+    storageClass: ""               # 留空，因为你的 PVC 使用的是 manual StorageClass（或不指定）
+    accessModes:
+      - ReadWriteOnce
+    size: 5Gi                      # 与 PVC 容量一致（仅作参考，实际由 PVC 决定）
+  retention: "15d"                 # 可选：设置数据保留时间
+
+# 可选：启用其他组件如 alertmanager、pushgateway 等，按需配置
+alertmanager:
+  enabled: false
+
+#kubeStateMetrics:
+#  enabled: false
+
+
+kubeStateMetrics:
+  enabled: true
+  image:
+    registry: docker.io
+    repository: kubestatemetrics/kube-state-metrics
+    tag: v2.18.0
+    pullPolicy: IfNotPresent
+    
+nodeExporter:
+  enabled: false
+
+pushgateway:
+  enabled: false
+

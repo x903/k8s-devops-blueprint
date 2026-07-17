@@ -1,0 +1,15 @@
+# prometheus-pv.yaml
+apiVersion: v1
+kind: PersistentVolume
+metadata:
+  name: alertmanager-pv
+spec:
+  capacity:
+    storage: 2Gi              # PV 的大小
+  accessModes:
+    - ReadWriteOnce           # 单节点可读写
+  persistentVolumeReclaimPolicy: Retain   # 删除 PVC 后保留数据
+  storageClassName: local-path    # 手动指定 StorageClass
+  hostPath:
+    path: /data/k8s/pv/alertmanager   # 节点上的目录
+

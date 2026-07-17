@@ -1,0 +1,46 @@
+# values.yaml
+replicaCount: 2
+
+image:
+  repository: anolis-registry.cn-zhangjiakou.cr.aliyuncs.com/openanolis/nginx
+  tag: "1.14.1-8.6"
+  pullPolicy: IfNotPresent
+
+nameOverride: ""
+fullnameOverride: ""
+
+service:
+  type: ClusterIP
+  port: 80
+  targetPort: 80
+
+ingress:
+  enabled: true
+  className: "nginx"  # 根据你的 Ingress Controller 设置
+  annotations:
+    nginx.ingress.kubernetes.io/rewrite-target: /
+  hosts:
+    - host: pre.nginx.local
+      paths:
+        - path: /
+          pathType: Prefix
+
+resources:
+  limits:
+    cpu: 100m
+    memory: 128Mi
+  requests:
+    cpu: 100m
+    memory: 128Mi
+
+# Prometheus 监控注解（可选）
+podAnnotations:
+  prometheus.io/scrape: "true"
+  prometheus.io/port: "80"
+  prometheus.io/path: "/"
+
+namespace: test
+
+# 在文件末尾加上
+httpRoute:
+  enabled: false

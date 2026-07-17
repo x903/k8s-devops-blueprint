@@ -1,0 +1,63 @@
+image:
+  repository: grafana/grafana
+  tag: "10.4.2"
+  pullPolicy: IfNotPresent
+
+# 关键：禁止 init 容器去拉 busybox
+initChownData:
+  enabled: false
+
+# 关键：禁止 sidecar 去拉 quay.io 镜像
+sidecar:
+  datasources:
+    enabled: false
+  dashboards:
+    enabled: false
+
+resources:
+  requests:
+    cpu: 50m
+    memory: 128Mi
+  limits:
+    cpu: 200m
+    memory: 256Mi
+
+persistence:
+  enabled: true
+  existingClaim: grafana-pvc
+
+adminUser: admin
+adminPassword: admin123
+
+service:
+  type: NodePort
+  port: 3000
+  nodePort: 30001
+
+datasources:
+  datasources.yaml:
+    apiVersion: 1
+    datasources:
+      - name: Prometheus
+        type: prometheus
+        access: proxy
+        url: http://prometheus-server.monitoring.svc.cluster.local:9090
+        isDefault: true
+
+env:
+  GF_SERVER_ROOT_URL: http://grafana.local
+
+livenessProbe:
+  httpGet:
+    path: /api/health
+    port: 3000
+  initialDelaySeconds: 60
+  periodSeconds: 10
+
+readinessProbe:
+  httpGet:
+    path: /api/health
+    port: 3000
+  initialDelaySeconds: 10
+  periodSeconds: 10
+
